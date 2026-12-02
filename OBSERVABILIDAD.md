@@ -113,9 +113,11 @@ En la práctica usamos las dos herramientas juntas: Kiali y Prometheus indican q
 
 ### Reflexiones individuales
 
-Cada integrante escribe su reflexión personal en esta sección, sin ayuda de IA.
+ Reflexión personal.
 
 | Integrante | Reflexión |
 |---|---|
-| Nombre del integrante 1 | (escribir aquí) |
-| Nombre del integrante 2 | (escribir aquí) |
+| Martin Romero  | (escribir aquí) |
+| Andres Romero | Mi reflexon respecto al proyecto es decir que fue desafio interesante esto de aplicar nuevas tecnologias como kiali, Istio, Prometheus etc, ya que permite ampliar de stack con el cual se pueda tranajar, por otro lado
+				|, si bien es cierto hubo algunos problemas al implementar la instancia ya que estas tecnologia son totalmente nuevo para mi pero se pudo sacar adelante y entender los errores.
+				por otro lado el trabajo colaborativo fue escencial ya que pudimos llevar a buen termino la evalucacion
