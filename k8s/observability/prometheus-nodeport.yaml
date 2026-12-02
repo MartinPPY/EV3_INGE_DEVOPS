@@ -1,0 +1,21 @@
+# Expone Prometheus (addon de Istio) en el NodePort al que apunta el listener 9090 del ALB.
+# Selector copiado del Service "prometheus" de samples/addons/prometheus.yaml; no se modifica el original.
+apiVersion: v1
+kind: Service
+metadata:
+  name: prometheus-public
+  namespace: istio-system
+  labels:
+    app: prometheus-public
+spec:
+  type: NodePort
+  selector:
+    app.kubernetes.io/component: server
+    app.kubernetes.io/name: prometheus
+    app.kubernetes.io/instance: prometheus
+  ports:
+    - name: http
+      appProtocol: http
+      port: 9090
+      targetPort: 9090
+      nodePort: 30084

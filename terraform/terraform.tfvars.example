@@ -1,0 +1,52 @@
+region       = "us-east-1"
+project_name = "ev3"
+
+kubernetes_version  = "1.36"
+node_instance_types = ["t3.large"]
+node_desired_size   = 3
+node_min_size       = 1
+node_max_size       = 4
+
+postgres_version  = "18"
+db_instance_class = "db.t3.micro"
+db_name           = "microservices_db"
+db_username       = "microservices_user"
+db_password       = "<DB_PASSWORD>" # minimo 8 caracteres, sin / @ " ni espacios
+
+# Nombres, rutas y health tomados de backend/ (FastAPI). Los Services K8s deben usar estos nodePort.
+microservices = {
+  products-service = {
+    node_port     = 30081
+    path_patterns = ["/products", "/products/*"]
+    health_path   = "/health"
+  }
+  orders-service = {
+    node_port     = 30082
+    path_patterns = ["/orders", "/orders/*"]
+    health_path   = "/health"
+  }
+}
+
+# Kiali y Prometheus (addons de Istio) públicos en listeners propios del ALB.
+# Los Services de k8s/observability/ deben usar estos nodePort.
+observability = {
+  kiali = {
+    listener_port = 20001
+    node_port     = 30083
+    health_path   = "/kiali/healthz"
+  }
+  prometheus = {
+    listener_port = 9090
+    node_port     = 30084
+    health_path   = "/-/ready"
+  }
+}
+
+# Observabilidad CloudWatch y Container Insights (retención corta y destruible).
+enable_container_insights_addon                = true
+cloudwatch_log_retention_days                  = 7
+cloudwatch_cpu_alarm_threshold                 = 80
+cloudwatch_memory_alarm_threshold              = 80
+cloudwatch_rds_freeable_memory_threshold_bytes = 134217728
+cloudwatch_alb_5xx_threshold                   = 5
+cloudwatch_alb_p99_latency_threshold_seconds   = 2

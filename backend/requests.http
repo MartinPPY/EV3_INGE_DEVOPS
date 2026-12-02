@@ -1,0 +1,137 @@
+@productsUrl = http://localhost:8001
+@ordersUrl = http://localhost:8002
+
+### ==========================================
+### HEALTH CHECKS
+### ==========================================
+
+### Health - Products Service
+GET {{productsUrl}}/health
+
+### Health - Orders Service
+GET {{ordersUrl}}/health
+
+### ==========================================
+### PRODUCTS SERVICE (Port 8001)
+### ==========================================
+
+### List products (empty on fresh DB)
+GET {{productsUrl}}/products
+
+### Create product 1
+POST {{productsUrl}}/products
+Content-Type: application/json
+
+{
+  "sku": "LAP-001",
+  "name": "Laptop Pro 14",
+  "description": "Laptop ultradelgada 16GB RAM 512GB SSD",
+  "price": 1299.99,
+  "stock": 10
+}
+
+### Create product 2
+POST {{productsUrl}}/products
+Content-Type: application/json
+
+{
+  "sku": "MOU-002",
+  "name": "Mouse Inalámbrico Ergonómico",
+  "description": "Mouse Bluetooth recargable",
+  "price": 49.50,
+  "stock": 25
+}
+
+### Create product with duplicate SKU (expects 409 Conflict)
+POST {{productsUrl}}/products
+Content-Type: application/json
+
+{
+  "sku": "LAP-001",
+  "name": "Duplicate Laptop",
+  "price": 999.00,
+  "stock": 5
+}
+
+### Get product by ID
+GET {{productsUrl}}/products/1
+
+### Update product
+PUT {{productsUrl}}/products/1
+Content-Type: application/json
+
+{
+  "name": "Laptop Pro 14 (2026 Edition)",
+  "price": 1349.99,
+  "stock": 12
+}
+
+### Adjust product stock (+5)
+PATCH {{productsUrl}}/products/1/stock
+Content-Type: application/json
+
+{
+  "delta": 5
+}
+
+### Adjust product stock beyond available (expects 409 Conflict)
+PATCH {{productsUrl}}/products/1/stock
+Content-Type: application/json
+
+{
+  "delta": -999
+}
+
+### Delete product
+DELETE {{productsUrl}}/products/2
+
+### ==========================================
+### ORDERS SERVICE (Port 8002)
+### ==========================================
+
+### List orders (empty on fresh DB)
+GET {{ordersUrl}}/orders
+
+### Create valid order (automatically discounts stock in products-service)
+POST {{ordersUrl}}/orders
+Content-Type: application/json
+
+{
+  "customer_name": "María González",
+  "product_id": 1,
+  "quantity": 3
+}
+
+### Create order with insufficient stock (expects 409 Conflict)
+POST {{ordersUrl}}/orders
+Content-Type: application/json
+
+{
+  "customer_name": "Carlos Pérez",
+  "product_id": 1,
+  "quantity": 500
+}
+
+### Create order for non-existent product (expects 404 Not Found)
+POST {{ordersUrl}}/orders
+Content-Type: application/json
+
+{
+  "customer_name": "Ana Torres",
+  "product_id": 9999,
+  "quantity": 1
+}
+
+### Get order by ID
+GET {{ordersUrl}}/orders/1
+
+### Update order status to CONFIRMED
+PATCH {{ordersUrl}}/orders/1/status
+Content-Type: application/json
+
+{
+  "status": "CONFIRMED"
+}
+
+### Delete order
+DELETE {{ordersUrl}}/orders/1

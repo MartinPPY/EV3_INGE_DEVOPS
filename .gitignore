@@ -1,0 +1,67 @@
+# --- Secretos y variables de entorno ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+kubeconfig*
+.kube/
+.aws/
+
+# --- Terraform ---
+# Estado (contiene endpoints, passwords y ARNs en texto plano)
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+.terraform/
+crash.log
+crash.*.log
+*.tfplan
+tfplan*
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+# Variables con credenciales (db_password)
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+# .terraform.lock.hcl SÍ se versiona (fija versiones de providers)
+
+# --- Python ---
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Docker ---
+docker-compose.override.yml
+
+# --- Istio (binarios descargados con istioctl) ---
+istio-*/
+
+# --- Claude / specs locales ---
+.claude/
+
+# --- IDE / SO ---
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Logs ---
+*.log

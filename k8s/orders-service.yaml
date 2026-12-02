@@ -1,0 +1,75 @@
+# __ORDERS_IMAGE__ se sustituye tras aplicar con kubectl set image (ver COMANDOS.md).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders-service
+  namespace: ev3
+  labels:
+    app: orders-service
+    version: v1
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: orders-service
+  template:
+    metadata:
+      labels:
+        app: orders-service
+        version: v1
+      annotations:
+        # La app conecta a RDS al arrancar: espera a que el sidecar esté listo.
+        proxy.istio.io/config: '{"holdApplicationUntilProxyStarts": true}'
+    spec:
+      containers:
+        - name: orders-service
+          image: __ORDERS_IMAGE__
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8002
+          envFrom:
+            - secretRef:
+                name: db-credentials
+          env:
+            - name: DB_SCHEMA
+              value: orders_svc
+            - name: PRODUCTS_SERVICE_URL
+              value: http://products-service:8001
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8002
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: 8002
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+# NodePort fijo: el ALB de Terraform envía /orders a este puerto de los nodos.
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders-service
+  namespace: ev3
+  labels:
+    app: orders-service
+spec:
+  type: NodePort
+  selector:
+    app: orders-service
+  ports:
+    - name: http
+      appProtocol: http
+      port: 8002
+      targetPort: 8002
+      nodePort: 30082

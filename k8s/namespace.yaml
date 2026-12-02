@@ -1,0 +1,7 @@
+# istio-injection=enabled: istiod inyecta el sidecar Envoy en cada pod nuevo del namespace.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ev3
+  labels:
+    istio-injection: enabled
