@@ -29,7 +29,7 @@ resource "aws_vpc_security_group_ingress_rule" "alb_obs" {
   ip_protocol       = "tcp"
   from_port         = each.value.listener_port
   to_port           = each.value.listener_port
-  description       = "Publico -> ${each.key}"
+  description       = "Publico-${each.key}"
 }
 
 resource "aws_vpc_security_group_egress_rule" "alb_all" {
@@ -54,7 +54,7 @@ resource "aws_vpc_security_group_ingress_rule" "ms_from_alb" {
   ip_protocol                  = "tcp"
   from_port                    = each.value.node_port
   to_port                      = each.value.node_port
-  description                  = "ALB -> NodePort ${each.key}"
+  description                  = "ALB a NodePort ${each.key}"
 }
 
 resource "aws_vpc_security_group_ingress_rule" "obs_from_alb" {
@@ -65,7 +65,7 @@ resource "aws_vpc_security_group_ingress_rule" "obs_from_alb" {
   ip_protocol                  = "tcp"
   from_port                    = each.value.node_port
   to_port                      = each.value.node_port
-  description                  = "ALB -> NodePort ${each.key}"
+  description                  = "ALB a NodePort ${each.key}"
 }
 
 resource "aws_vpc_security_group_ingress_rule" "ms_self" {

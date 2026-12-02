@@ -16,6 +16,12 @@ terraform version
 # Muestra la versión del cliente kubectl sin conectarse a ningún clúster.
 kubectl version --client
 
+# Muestra la versión de istioctl (instalado con winget); debe ser 1.32.x para calzar con los addons del paso 4.
+istioctl version --remote=false
+
+# Muestra la versión de eksctl (instalado con winget).
+eksctl version
+
 # Comprueba que Docker Desktop está corriendo y responde.
 docker version
 
@@ -62,13 +68,13 @@ kubectl get nodes
 aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin <ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com
 
 # Construye la imagen de products-service para x86_64, la arquitectura de los nodos.
-docker build --platform linux/amd64 -t <ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/ev3/products-service:latest backend/products-service
+docker build -t <ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/ev3/products-service:latest backend/products-service
 
 # Sube la imagen de products-service a ECR.
 docker push <ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/ev3/products-service:latest
 
 # Construye la imagen de orders-service para x86_64.
-docker build --platform linux/amd64 -t <ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/ev3/orders-service:latest backend/orders-service
+docker build -t <ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/ev3/orders-service:latest backend/orders-service
 
 # Sube la imagen de orders-service a ECR.
 docker push <ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/ev3/orders-service:latest
@@ -77,17 +83,8 @@ docker push <ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/ev3/orders-service:late
 ## 4. Instalar Istio, Prometheus y Kiali
 
 ```powershell
-# Crea una carpeta fuera del proyecto para el release de Istio.
-mkdir C:\istio
-
-# Descarga Istio 1.32.0 para Windows (compatible con Kubernetes 1.36).
-curl.exe -L -o C:\istio\istio.zip https://github.com/istio/istio/releases/download/1.32.0/istio-1.32.0-win.zip
-
-# Descomprime el release, que incluye istioctl.
-Expand-Archive C:\istio\istio.zip -DestinationPath C:\istio
-
 # Instala solo istiod (perfil minimal): sin ingress gateway ni Service LoadBalancer, y mTLS en PERMISSIVE.
-C:\istio\istio-1.32.0\bin\istioctl.exe install --set profile=minimal -y
+istioctl install --set profile=minimal -y
 
 # Instala el Prometheus de muestra, que guarda las métricas en memoria (sin disco EBS).
 kubectl apply -f https://raw.githubusercontent.com/istio/istio/1.32.0/samples/addons/prometheus.yaml
@@ -134,10 +131,10 @@ kubectl -n ev3 get pods
 kubectl -n ev3 get pods -o custom-columns=POD:.metadata.name,CONTAINERS:.spec.containers[*].name
 
 # Muestra que cada sidecar está sincronizado con istiod.
-C:\istio\istio-1.32.0\bin\istioctl.exe proxy-status
+istioctl proxy-status
 
 # Analiza la configuración del mesh en ev3; no debe reportar errores.
-C:\istio\istio-1.32.0\bin\istioctl.exe analyze -n ev3
+istioctl analyze -n ev3
 
 # Muestra los Services NodePort de ev3 (30081 y 30082).
 kubectl -n ev3 get svc
@@ -271,7 +268,7 @@ kubectl delete -f https://raw.githubusercontent.com/istio/istio/1.32.0/samples/a
 kubectl delete -f https://raw.githubusercontent.com/istio/istio/1.32.0/samples/addons/prometheus.yaml --ignore-not-found
 
 # Desinstala istiod y todos los recursos de Istio del clúster.
-C:\istio\istio-1.32.0\bin\istioctl.exe uninstall --purge -y
+istioctl uninstall --purge -y
 
 # Borra el namespace istio-system, que istioctl no elimina.
 kubectl delete namespace istio-system
@@ -302,7 +299,4 @@ aws rds describe-db-instances --query 'DBInstances[].DBInstanceIdentifier' --out
 
 # Lista los NAT Gateways activos; no debe quedar ninguno.
 aws ec2 describe-nat-gateways --filter Name=state,Values=available --query 'NatGateways[].NatGatewayId' --output text
-
-# Borra la carpeta de Istio descargada.
-Remove-Item -Recurse -Force C:\istio
 ```
