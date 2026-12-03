@@ -117,5 +117,5 @@ En la práctica usamos las dos herramientas juntas: Kiali y Prometheus indican q
 
 | Integrante | Reflexión |
 |---|---|
-| Martin Romero  | (escribir aquí) |
+| Martin Romero  | Durante esta evaluación aprendí como a configurar un cluster de EKS en AWS y poder administrarlo mediante herramientas como kubectl, istioctl y otras herramientas para monitorear como cloudwatch |
 | Andres Romero | Mi reflexion respecto al proyecto es decir que fue desafio interesante esto de aplicar nuevas tecnologias como kiali, Istio, Prometheus etc, ya que permite ampliar el stack con cual se pueda trabajar, por otro lado, si bien es cierto hubo algunos problemas al implementar la instancia ya que estas tecnologia son totalmente nuevas para mi pero se pudo sacar adelante y entender los errores. por otro lado el trabajo colaborativo fue escencial ya que pudimos llevar a buen termino la evalucacion |
